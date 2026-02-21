@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>School Management Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bg: #0f172a;
+        --bg-card: #111827;
+        --accent: #3b82f6;
+        --accent-soft: rgba(59, 130, 246, 0.1);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --danger: #f97373;
+        --success: #34d399;
+        --border: #1f2937;
+        --radius: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: radial-gradient(circle at top, #1d3a5f 0, #020617 55%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .shell {
+        width: 100%;
+        max-width: 1080px;
+        background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 0.96));
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        box-shadow:
+          0 30px 120px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(15, 23, 42, 0.5);
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        overflow: hidden;
+      }
+
+      @media (max-width: 840px) {
+        body {
+          padding: 12px;
+        }
+        .shell {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .sidebar {
+          border-right: none;
+          border-bottom: 1px solid var(--border);
+        }
+      }
+
+      .sidebar {
+        background: radial-gradient(circle at top left, #1e293b 0, #020617 55%);
+        border-right: 1px solid var(--border);
+        padding: 20px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .logo-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-mark {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        background: conic-gradient(from 160deg, #38bdf8, #4f46e5, #22c55e, #38bdf8);
+        position: relative;
+        box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.9);
+      }
+
+      .logo-mark::after {
+        content: '';
+        position: absolute;
+        inset: 4px;
+        border-radius: inherit;
+        background: radial-gradient(circle at 30% 20%, #e5e7eb 0, #1f2937 40%, #020617 100%);
+      }
+
+      .logo-text-main {
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        font-size: 12px;
+      }
+
+      .logo-text-sub {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.09em;
+        color: var(--muted);
+      }
+
+      .badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--success);
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.3);
+      }
+
+      .sidebar-section-title {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .card {
+        background: radial-gradient(circle at top, rgba(37, 99, 235, 0.24), rgba(15, 23, 42, 0.94));
+        border-radius: var(--radius);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        padding: 14px 14px 12px;
+        box-shadow:
+          0 18px 50px rgba(15, 23, 42, 0.8),
+          0 0 0 1px rgba(15, 23, 42, 0.7);
+      }
+
+      .field-label {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+
+      .input {
+        width: 100%;
+        border-radius: 999px;
+        border: 1px solid rgba(51, 65, 85, 0.9);
+        padding: 7px 12px;
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      }
+
+      .input:focus {
+        border-color: rgba(96, 165, 250, 0.9);
+        box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.8);
+        background: rgba(15, 23, 42, 0.98);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 7px 14px;
+        border: none;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        background: radial-gradient(circle at 0 0, #60a5fa 0, #2563eb 40%, #1d4ed8 100%);
+        color: white;
+        box-shadow:
+          0 12px 30px rgba(37, 99, 235, 0.7),
+          0 0 0 1px rgba(15, 23, 42, 0.9);
+        transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.08s ease;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+        box-shadow:
+          0 14px 40px rgba(59, 130, 246, 0.85),
+          0 0 0 1px rgba(15, 23, 42, 0.9);
+      }
+
+      .btn:active {
+        transform: translateY(0);
+        box-shadow:
+          0 8px 18px rgba(37, 99, 235, 0.7),
+          0 0 0 1px rgba(15, 23, 42, 0.9);
+      }
+
+      .btn.secondary {
+        background: rgba(15, 23, 42, 0.95);
+        color: var(--muted);
+        box-shadow: 0 0 0 1px rgba(51, 65, 85, 0.9);
+      }
+
+      .btn.secondary:hover {
+        color: var(--text);
+        box-shadow:
+          0 12px 24px rgba(15, 23, 42, 0.9),
+          0 0 0 1px rgba(75, 85, 99, 1);
+      }
+
+      .btn.sm {
+        padding: 5px 11px;
+        font-size: 12px;
+      }
+
+      .pill-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+
+      .pill {
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(51, 65, 85, 0.9);
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .pill.accent {
+        background: var(--accent-soft);
+        border-color: rgba(59, 130, 246, 0.8);
+        color: #bfdbfe;
+      }
+
+      .main {
+        padding: 20px 20px 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        background: radial-gradient(circle at top right, #1f2937 0, #020617 55%);
+      }
+
+      .main-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .main-title {
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .main-subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      .tag-row {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-top: 8px;
+      }
+
+      .tag {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        color: var(--muted);
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(51, 65, 85, 0.9);
+      }
+
+      .tag.safe {
+        border-color: rgba(22, 163, 74, 0.9);
+        color: #bbf7d0;
+        background: rgba(21, 128, 61, 0.15);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: 2fr 1.4fr;
+        gap: 12px;
+      }
+
+      @media (max-width: 720px) {
+        .grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .card-main {
+        background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.96), rgba(2, 6, 23, 0.98));
+        border-radius: var(--radius);
+        border: 1px solid rgba(55, 65, 81, 0.8);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .card-main-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .section-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+        color: var(--muted);
+      }
+
+      .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: var(--success);
+      }
+
+      .status-text {
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      .status-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .logs {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+          monospace;
+        font-size: 11px;
+        line-height: 1.5;
+        color: var(--muted);
+        border-radius: 10px;
+        background: radial-gradient(circle at top right, rgba(15, 23, 42, 0.98), rgba(15, 23, 42, 0.98));
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 8px 10px;
+        height: 140px;
+        overflow: auto;
+        white-space: pre-line;
+      }
+
+      .badge-num {
+        font-size: 10px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(55, 65, 81, 0.9);
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .stat-card {
+        border-radius: 10px;
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 8px 9px 7px;
+        background: radial-gradient(circle at top, rgba(15, 23, 42, 0.98), rgba(2, 6, 23, 0.98));
+      }
+
+      .stat-label {
+        font-size: 10px;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        margin-bottom: 4px;
+      }
+
+      .stat-value {
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      .stat-sub {
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="logo-row">
+          <div class="logo-mark"></div>
+          <div>
+            <div class="logo-text-main">Aurora SchoolOS</div>
+            <div class="logo-text-sub">Secure School Management</div>
+          </div>
+        </div>
+        <div>
+          <span class="badge">
+            <span class="badge-dot"></span>
+            ONLINE BACKEND · LOCALHOST:4000
+          </span>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Sign in</div>
+          <div class="card">
+            <div style="font-size: 12px; margin-bottom: 8px">
+              Default admin login is pre-seeded for you.
+            </div>
+            <div style="display: grid; gap: 8px">
+              <div>
+                <div class="field-label">Username</div>
+                <input id="username" class="input" value="admin" />
+              </div>
+              <div>
+                <div class="field-label">Password</div>
+                <input id="password" class="input" type="password" value="admin123" />
+              </div>
+            </div>
+            <div style="margin-top: 10px; display: flex; gap: 8px; align-items: center">
+              <button class="btn" onclick="login()">Sign in as admin</button>
+              <button class="btn secondary sm" onclick="logout()">Clear session</button>
+            </div>
+            <div style="margin-top: 8px; font-size: 11px; color: var(--muted)">
+              A short-lived JWT token will be stored in-memory only. Refreshing the page clears it.
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sidebar-section-title">Quick actions</div>
+          <div class="card">
+            <div class="pill-row">
+              <div class="pill accent">Students &amp; teachers</div>
+              <div class="pill">Attendance</div>
+              <div class="pill">Donations</div>
+              <div class="pill">Expenses</div>
+              <div class="pill">Performance stats</div>
+            </div>
+            <div style="margin-top: 10px; display: grid; gap: 6px">
+              <button class="btn secondary sm" onclick="fetchStudents()">View students (GET /api/students)</button>
+              <button class="btn secondary sm" onclick="sampleDonation()">Add sample donation</button>
+              <button class="btn secondary sm" onclick="sampleFinance()">Monthly finance summary</button>
+              <button class="btn secondary sm" onclick="samplePerformance()">Sample performance stats</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <header class="main-header">
+          <div>
+            <div class="main-title">Realtime school snapshot</div>
+            <div class="main-subtitle">
+              Secure backend on Node + SQLite. View students, donations, expenses, and performance with a few clicks.
+            </div>
+            <div class="tag-row">
+              <span class="tag safe">Strong security · JWT · bcrypt · helmet · rate limiting</span>
+              <span class="tag">Finance tracking</span>
+              <span class="tag">Attendance</span>
+              <span class="tag">Performance analytics</span>
+            </div>
+          </div>
+          <div style="text-align: right; min-width: 150px">
+            <div class="status-row">
+              <span class="status-dot"></span>
+              <span class="status-text" id="status-text">Not signed in</span>
+            </div>
+            <div style="margin-top: 6px; font-size: 11px; color: var(--muted)">
+              Use the panel on the left to authenticate and call APIs.
+            </div>
+          </div>
+        </header>
+
+        <section class="grid">
+          <div class="card-main">
+            <div class="card-main-header">
+              <div>
+                <div class="section-label">API console</div>
+                <div style="font-size: 13px; margin-top: 2px">Run quick checks against your local backend.</div>
+              </div>
+              <div>
+                <button class="btn secondary sm" onclick="clearLogs()">Clear log</button>
+              </div>
+            </div>
+
+            <div style="margin-top: 6px">
+              <div style="font-size: 11px; color: var(--muted); margin-bottom: 6px">
+                Each button on the left calls a real endpoint and prints a compact JSON preview here.
+              </div>
+              <div class="logs" id="logs"></div>
+            </div>
+          </div>
+
+          <div class="card-main">
+            <div class="card-main-header">
+              <div>
+                <div class="section-label">High‑level metrics</div>
+                <div style="font-size: 13px; margin-top: 2px">
+                  These numbers update when sample finance and performance endpoints are hit.
+                </div>
+              </div>
+              <div class="badge-num" id="call-count">0 calls</div>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-label">Donations</div>
+                <div class="stat-value" id="stat-donations">₹0</div>
+                <div class="stat-sub" id="stat-donations-sub">This month</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Expenses</div>
+                <div class="stat-value" id="stat-expenses">₹0</div>
+                <div class="stat-sub" id="stat-expenses-sub">This month</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Avg performance</div>
+                <div class="stat-value" id="stat-performance">–</div>
+                <div class="stat-sub" id="stat-performance-sub">No data yet</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const API_BASE = '';
+      let jwtToken = null;
+      let callCount = 0;
+
+      function incrementCallCount() {
+        callCount += 1;
+        document.getElementById('call-count').textContent = callCount + ' calls';
+      }
+
+      function log(message, type = 'info') {
+        const logs = document.getElementById('logs');
+        const ts = new Date().toLocaleTimeString();
+        let prefix = '[info]';
+        if (type === 'error') prefix = '[error]';
+        if (type === 'success') prefix = '[ok]';
+        logs.textContent = ts + ' ' + prefix + ' ' + message + '\n' + logs.textContent;
+      }
+
+      function clearLogs() {
+        document.getElementById('logs').textContent = '';
+      }
+
+      function updateStatus() {
+        const el = document.getElementById('status-text');
+        if (jwtToken) {
+          el.textContent = 'Authenticated as admin';
+        } else {
+          el.textContent = 'Not signed in';
+        }
+      }
+
+      async function login() {
+        const username = document.getElementById('username').value.trim();
+        const password = document.getElementById('password').value.trim();
+        if (!username || !password) {
+          log('Username and password are required', 'error');
+          return;
+        }
+        try {
+          const res = await fetch(API_BASE + '/api/auth/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json();
+          incrementCallCount();
+          if (!res.ok) {
+            log('Login failed: ' + (data.message || res.status), 'error');
+            jwtToken = null;
+            updateStatus();
+            return;
+          }
+          jwtToken = data.token;
+          updateStatus();
+          log('Login successful. Role: ' + data.role, 'success');
+        } catch (err) {
+          log('Login error: ' + err.message, 'error');
+        }
+      }
+
+      function logout() {
+        jwtToken = null;
+        updateStatus();
+        log('Cleared session token.', 'info');
+      }
+
+      async function authedFetch(path, options = {}) {
+        if (!jwtToken) {
+          log('Please sign in first.', 'error');
+          throw new Error('Not authenticated');
+        }
+        const headers = Object.assign({}, options.headers || {}, {
+          Authorization: 'Bearer ' + jwtToken
+        });
+        const res = await fetch(API_BASE + path, { ...options, headers });
+        incrementCallCount();
+        let json;
+        try {
+          json = await res.json();
+        } catch {
+          json = null;
+        }
+        if (!res.ok) {
+          const msg = (json && json.message) || res.statusText || 'Unknown error';
+          log(path + ' failed: ' + msg, 'error');
+          return null;
+        }
+        return json;
+      }
+
+      async function fetchStudents() {
+        try {
+          const data = await authedFetch('/api/students');
+          if (!data) return;
+          const preview = Array.isArray(data) ? JSON.stringify(data.slice(0, 3), null, 2) : JSON.stringify(data);
+          log('GET /api/students → ' + preview, 'success');
+        } catch (err) {
+          // already logged
+        }
+      }
+
+      function todayIso() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+
+      async function sampleDonation() {
+        const body = {
+          donor_name: 'Dashboard Demo Donor',
+          amount: 5000,
+          purpose: 'General School Fund',
+          mode: 'UPI',
+          date: todayIso()
+        };
+        try {
+          const data = await authedFetch('/api/donations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body)
+          });
+          if (!data) return;
+          log('POST /api/donations → receipt ' + data.receipt_number, 'success');
+        } catch (err) {
+          // already logged
+        }
+      }
+
+      async function sampleFinance() {
+        try {
+          const data = await authedFetch('/api/reports/finance-summary?period=month');
+          if (!data || !Array.isArray(data.data)) return;
+          const latest = data.data[data.data.length - 1];
+          if (!latest) {
+            log('No finance data yet. Add a donation or expense first.', 'info');
+            return;
+          }
+          const donations = latest.donations || 0;
+          const expenses = latest.expenses || 0;
+          document.getElementById('stat-donations').textContent = '₹' + donations.toFixed(0);
+          document.getElementById('stat-expenses').textContent = '₹' + expenses.toFixed(0);
+          document.getElementById('stat-donations-sub').textContent = 'Month ' + latest.period;
+          document.getElementById('stat-expenses-sub').textContent = 'Month ' + latest.period;
+          log('GET /api/reports/finance-summary?period=month → ' + JSON.stringify(latest), 'success');
+        } catch (err) {
+          // already logged
+        }
+      }
+
+      async function samplePerformance() {
+        try {
+          // This just queries aggregate performance; you can POST /api/performance first using other tools if needed.
+          const data = await authedFetch('/api/reports/performance-summary');
+          if (!data || !Array.isArray(data) || !data.length) {
+            document.getElementById('stat-performance').textContent = '–';
+            document.getElementById('stat-performance-sub').textContent = 'No performance data yet';
+            log('GET /api/reports/performance-summary → no rows', 'info');
+            return;
+          }
+          const first = data[0];
+          const v = first.avg_percentage || 0;
+          document.getElementById('stat-performance').textContent = v.toFixed(1) + '%';
+          document.getElementById('stat-performance-sub').textContent =
+            (first.class || '?') + ' ' + (first.section || '') + ' · ' + (first.term || '');
+          log('GET /api/reports/performance-summary → ' + JSON.stringify(first), 'success');
+        } catch (err) {
+          // already logged
+        }
+      }
+
+      // initial
+      updateStatus();
+      log('Open this dashboard while the Node server is running (npm start).', 'info');
+    </script>
+  </body>
+  </html>
+
